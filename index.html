@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purple House — ICT Device Deployment Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:    #6B1F7A;
+  --purple-d:  #4A1560;
+  --purple-l:  #F3E8F7;
+  --purple-m:  #C89DD4;
+  --red:       #C0392B;
+  --sand:      #E8C97E;
+  --terracotta:#C4622D;
+  --terra-l:   #FAE8DC;
+  --sky:       #2E86AB;
+  --sky-l:     #E0F0F7;
+  --green:     #2D6A4F;
+  --green-l:   #D8F0E8;
+  --amber:     #D4A017;
+  --amber-l:   #FEF5DC;
+  --smoke:     #FAF7FB;
+  --white:     #FFFFFF;
+  --dark:      #1E0A28;
+  --mid:       #8A7A95;
+  --border:    #E2D5E8;
+  --sans:      'Nunito', sans-serif;
+}
+body{font-family:var(--sans);background:var(--smoke);color:var(--dark);min-height:100vh}
+
+/* ── TOP BANNER ── */
+.top-banner{
+  background:linear-gradient(135deg, var(--purple-d) 0%, var(--purple) 60%, var(--terracotta) 100%);
+  padding:2rem 2rem 1.5rem;
+  position:relative;overflow:hidden;
+}
+.top-banner::before{
+  content:'';position:absolute;right:-80px;top:-80px;
+  width:280px;height:280px;border-radius:50%;
+  background:rgba(255,255,255,.06);pointer-events:none;
+}
+.top-banner::after{
+  content:'';position:absolute;left:40%;bottom:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(232,201,126,.1);pointer-events:none;
+}
+.banner-inner{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;z-index:1}
+.org-tag{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  color:var(--sand);border-radius:20px;padding:.25rem .75rem;
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:.6rem;
+}
+.banner-title{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:#fff;line-height:1.2;margin-bottom:.35rem}
+.banner-sub{font-size:.88rem;color:rgba(255,255,255,.7);font-weight:400}
+.banner-clock{font-size:.75rem;color:var(--sand);font-weight:600;text-align:right;margin-top:.25rem}
+
+/* ── TAB NAV ── */
+.tab-nav{
+  background:var(--white);
+  border-bottom:2px solid var(--border);
+  display:flex;padding:0 1.5rem;gap:.1rem;
+  overflow-x:auto;
+}
+.tn{
+  padding:.7rem 1.1rem;cursor:pointer;font-size:.83rem;font-weight:700;
+  color:var(--mid);border-bottom:3px solid transparent;
+  margin-bottom:-2px;transition:all .15s;white-space:nowrap;
+  display:flex;align-items:center;gap:.4rem;
+}
+.tn:hover{color:var(--purple)}
+.tn.active{color:var(--purple);border-bottom-color:var(--purple)}
+
+/* ── LAYOUT ── */
+.page{max-width:1280px;margin:0 auto;padding:1.5rem}
+.panel{display:none}.panel.active{display:block}
+
+/* ── STAT CARDS (pill style) ── */
+.stat-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem}
+.stat-pill{
+  background:var(--white);border:1px solid var(--border);border-radius:50px;
+  padding:.6rem 1.2rem;display:flex;align-items:center;gap:.75rem;
+  min-width:140px;flex:1;
+}
+.pill-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.pill-icon.purple{background:var(--purple-l)}
+.pill-icon.green{background:var(--green-l)}
+.pill-icon.amber{background:var(--amber-l)}
+.pill-icon.red{background:#FADBD8}
+.pill-icon.sky{background:var(--sky-l)}
+.pill-val{font-size:1.5rem;font-weight:800;line-height:1;color:var(--dark)}
+.pill-lbl{font-size:.68rem;color:var(--mid);text-transform:uppercase;letter-spacing:.05em}
+
+/* ── SECTION HEADING ── */
+.sec-head{
+  display:flex;align-items:center;gap:.6rem;
+  margin-bottom:1rem;
+}
+.sec-head h2{font-size:1rem;font-weight:800;color:var(--dark)}
+.sec-tag{
+  background:var(--purple-l);color:var(--purple);
+  font-size:.65rem;font-weight:700;
+  padding:.2rem .55rem;border-radius:4px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+
+/* ── DEVICE CARDS GRID ── */
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.dev-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:10px;padding:1.1rem;
+  border-top:4px solid var(--border);
+  transition:box-shadow .2s,transform .15s;
+  cursor:pointer;
+}
+.dev-card:hover{box-shadow:0 6px 24px rgba(107,31,122,.1);transform:translateY(-2px)}
+.dev-card.stage-audit       {border-top-color:var(--mid)}
+.dev-card.stage-commission  {border-top-color:var(--sky)}
+.dev-card.stage-active      {border-top-color:var(--green)}
+.dev-card.stage-maintenance {border-top-color:var(--amber)}
+.dev-card.stage-decommission{border-top-color:var(--red)}
+.dc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem}
+.dc-icon{font-size:1.6rem}
+.dc-id{font-family:monospace;font-size:.72rem;color:var(--purple);font-weight:700;background:var(--purple-l);padding:.15rem .45rem;border-radius:4px}
+.dc-name{font-weight:800;font-size:.92rem;margin-bottom:.2rem;color:var(--dark)}
+.dc-type{font-size:.75rem;color:var(--mid)}
+.dc-meta{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.75rem}
+.dc-field{background:var(--smoke);border-radius:4px;padding:.3rem .5rem}
+.dc-field-lbl{font-size:.62rem;color:var(--mid);text-transform:uppercase;letter-spacing:.05em}
+.dc-field-val{font-size:.78rem;font-weight:700;margin-top:1px;color:var(--dark)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.18rem .55rem;border-radius:20px;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.b-audit       {background:#EAEAEA;color:#555}
+.b-commission  {background:var(--sky-l);color:var(--sky)}
+.b-active      {background:var(--green-l);color:var(--green)}
+.b-maintenance {background:var(--amber-l);color:var(--amber)}
+.b-decommission{background:#FADBD8;color:var(--red)}
+.b-pass {background:var(--green-l);color:var(--green)}
+.b-fail {background:#FADBD8;color:var(--red)}
+.b-pend {background:var(--amber-l);color:var(--amber)}
+.b-info {background:var(--sky-l);color:var(--sky)}
+.b-purple{background:var(--purple-l);color:var(--purple)}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.25rem}
+.toolbar input,.toolbar select{
+  border:1.5px solid var(--border);border-radius:8px;
+  padding:.45rem .75rem;font-size:.83rem;font-family:var(--sans);
+  color:var(--dark);background:var(--white);outline:none;
+}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--purple)}
+.toolbar input[type=text]{min-width:200px}
+.spacer{flex:1}
+.btn{
+  padding:.45rem 1rem;border-radius:8px;font-size:.82rem;
+  font-weight:700;cursor:pointer;border:none;font-family:var(--sans);
+  display:inline-flex;align-items:center;gap:.35rem;
+  transition:opacity .15s,transform .1s;
+}
+.btn:hover{opacity:.87;transform:translateY(-1px)}
+.btn-primary{background:var(--purple);color:#fff}
+.btn-outline{background:var(--white);color:var(--purple);border:1.5px solid var(--purple)}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{padding:.25rem .6rem;font-size:.74rem;border-radius:6px}
+
+/* ── TABLE STYLE (sites / calls / PAT) ── */
+.table-wrap{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead{background:var(--purple-d);color:#fff}
+thead th{padding:.6rem .9rem;text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--purple-l)}
+tbody td{padding:.6rem .9rem;vertical-align:middle;color:var(--dark)}
+.mono{font-family:monospace;font-size:.76rem;color:var(--purple)}
+
+/* ── CALL LOG ── */
+.call-item{
+  background:var(--white);border:1px solid var(--border);border-radius:8px;
+  padding:.9rem 1.1rem;margin-bottom:.6rem;
+  display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;align-items:flex-start;
+}
+.call-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.call-dot.incident{background:var(--red)}
+.call-dot.request{background:var(--sky)}
+.call-dot.inquiry{background:var(--amber)}
+.call-dot.emr{background:var(--purple)}
+.call-body h4{font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:2px}
+.call-body p{font-size:.78rem;color:var(--mid);line-height:1.5}
+.call-meta{text-align:right}
+.call-time{font-size:.7rem;color:var(--mid);font-family:monospace}
+
+/* ── AUDIT CHECKLIST ── */
+.check-wrap{display:flex;flex-direction:column;gap:.4rem}
+.check-row{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.5rem .75rem;border-radius:8px;border:1.5px solid var(--border);
+  cursor:pointer;transition:all .15s;background:var(--white);
+  font-size:.83rem;
+}
+.check-row:hover{border-color:var(--purple-m);background:var(--purple-l)}
+.check-row.done{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.check-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--purple);cursor:pointer;flex-shrink:0}
+.check-lbl{flex:1;font-weight:600}
+.check-grp{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);margin:.75rem 0 .3rem;padding-left:.25rem}
+
+/* ── PROGRESS RING ── (dashboard) ── */
+.prog-pill{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:.35rem}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s ease}
+
+/* ── SITE CARDS ── */
+.site-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.site-card{
+  background:var(--white);border:1px solid var(--border);border-radius:10px;
+  padding:1rem 1.1rem;border-left:5px solid var(--border);
+}
+.site-card.online{border-left-color:var(--green)}
+.site-card.warn{border-left-color:var(--amber)}
+.site-card.offline{border-left-color:var(--red)}
+.site-name{font-weight:800;font-size:.9rem;margin-bottom:.15rem}
+.site-sub{font-size:.73rem;color:var(--mid);margin-bottom:.65rem}
+.site-kv{display:flex;justify-content:space-between;font-size:.76rem;padding:.2rem 0;border-bottom:1px solid var(--border)}
+.site-kv:last-child{border-bottom:none}
+.site-kv span:first-child{color:var(--mid)}
+.site-kv span:last-child{font-weight:700}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(30,10,40,.5);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(107,31,122,.2)}
+.modal-head{background:linear-gradient(135deg,var(--purple-d),var(--purple));color:#fff;padding:1.1rem 1.4rem;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{font-size:.95rem;font-weight:800}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.7);font-size:1.4rem;cursor:pointer}
+.modal-close:hover{color:#fff}
+.modal-body{padding:1.4rem}
+.modal-foot{padding:.9rem 1.4rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.6rem}
+.fg{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.75rem}
+.fg label{font-size:.76rem;font-weight:800;color:var(--purple)}
+.fg input,.fg select,.fg textarea{border:1.5px solid var(--border);border-radius:8px;padding:.44rem .65rem;font-size:.86rem;font-family:var(--sans);color:var(--dark);outline:none;width:100%;background:var(--white)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--purple)}
+.fg textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--mid)}
+.empty-icon{font-size:2.5rem;margin-bottom:.6rem}
+
+/* ── WHS BOX ── */
+.whs-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.whs-box{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;text-align:center}
+.whs-val{font-size:1.6rem;font-weight:800;color:var(--dark)}
+.whs-lbl{font-size:.66rem;color:var(--mid);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+
+@media(max-width:640px){
+  .form-row{grid-template-columns:1fr}
+  .dev-grid{grid-template-columns:1fr}
+  .stat-row{gap:.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ── BANNER ── -->
+<div class="top-banner">
+  <div class="banner-inner">
+    <div>
+      <div class="org-tag">🏥 Purple House — ICT</div>
+      <div class="banner-title">Device Deployment Tracker</div>
+      <div class="banner-sub">Healthcare ICT asset lifecycle · Remote community health services · Central Australia</div>
+    </div>
+    <div>
+      <div class="banner-clock" id="clock"></div>
+      <div style="margin-top:.5rem;display:flex;gap:.5rem;justify-content:flex-end">
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)" onclick="openDevForm()">＋ Add Device</button>
+        <button class="btn btn-sm" style="background:rgba(232,201,126,.2);color:var(--sand);border:1px solid rgba(232,201,126,.3)" onclick="exportCSV()">⬇ Export</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABS ── -->
+<div class="tab-nav">
+  <div class="tn active" onclick="showTab('dashboard',this)">📊 Overview</div>
+  <div class="tn" onclick="showTab('devices',this)">💻 Devices</div>
+  <div class="tn" onclick="showTab('sites',this)">📍 Sites</div>
+  <div class="tn" onclick="showTab('audit',this)">✅ Site Audit</div>
+  <div class="tn" onclick="showTab('calls',this)">📋 Call Log</div>
+  <div class="tn" onclick="showTab('whs',this)">⚠️ WHS / PAT</div>
+</div>
+
+<div class="page">
+
+<!-- ════ OVERVIEW ════ -->
+<div class="panel active" id="tab-dashboard">
+  <div class="stat-row" id="statRow"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+    <div>
+      <div class="sec-head"><h2>Device Lifecycle Breakdown</h2></div>
+      <div id="lifecycleCards" style="display:flex;flex-direction:column;gap:.5rem"></div>
+    </div>
+    <div>
+      <div class="sec-head"><h2>Recent Call Log</h2><span class="sec-tag">Last 5</span></div>
+      <div id="recentCalls"></div>
+    </div>
+  </div>
+  <div style="margin-top:1.25rem">
+    <div class="sec-head"><h2>Sites at a Glance</h2></div>
+    <div class="site-card-grid" id="siteGlance"></div>
+  </div>
+</div>
+
+<!-- ════ DEVICES ════ -->
+<div class="panel" id="tab-devices">
+  <div class="toolbar">
+    <input type="text" id="devSearch" placeholder="🔍  Search name, serial, site…" oninput="renderDevices()">
+    <select id="devStage" onchange="renderDevices()">
+      <option value="">All Stages</option>
+      <option>Audit</option><option>Commissioning</option><option>Active</option>
+      <option>Maintenance</option><option>Decommissioning</option>
+    </select>
+    <select id="devSiteF" onchange="renderDevices()">
+      <option value="">All Sites</option>
+      <option>Alice Springs Office</option><option>Kintore</option><option>Kiwirrkurra</option>
+      <option>Docker River</option><option>Yuendumu</option>
+    </select>
+    <div class="spacer"></div>
+    <span id="devCount" style="font-size:.78rem;color:var(--mid)"></span>
+    <button class="btn btn-primary" onclick="openDevForm()">＋ Add Device</button>
+  </div>
+  <div class="dev-grid" id="devGrid"></div>
+  <div id="devEmpty" class="empty" style="display:none">
+    <div class="empty-icon">💻</div>
+    <h3>No devices found</h3>
+    <p style="font-size:.83rem;margin-top:.3rem">Try adjusting filters or add a new device.</p>
+  </div>
+</div>
+
+<!-- ════ SITES ════ -->
+<div class="panel" id="tab-sites">
+  <div class="sec-head"><h2>Purple House Service Sites</h2><span class="sec-tag">Remote + Office</span></div>
+  <div class="site-card-grid" id="siteCards"></div>
+</div>
+
+<!-- ════ SITE AUDIT ════ -->
+<div class="panel" id="tab-audit">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+    <div>
+      <div class="toolbar" style="margin-bottom:.75rem">
+        <select id="auditSite" onchange="renderAudit()" style="min-width:180px">
+          <option>Alice Springs Office</option><option>Kintore</option><option>Kiwirrkurra</option>
+          <option>Docker River</option><option>Yuendumu</option>
+        </select>
+      </div>
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-bottom:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+          <span style="font-size:.82rem;font-weight:700">Pre-Activation Progress</span>
+          <span id="auditPct" style="font-size:.82rem;color:var(--purple);font-weight:800"></span>
+        </div>
+        <div class="prog-pill"><div class="prog-fill" id="auditBar" style="background:var(--purple)"></div></div>
+      </div>
+      <div class="check-wrap" id="auditList"></div>
+    </div>
+    <div>
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.1rem">
+        <div class="sec-head" style="margin-bottom:.75rem"><h2>📦 Standard Go-Live Kit</h2></div>
+        <div class="check-wrap">
+          <div class="check-grp">Network & Access</div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Patch cables (Cat6, assorted lengths)</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Console cable + USB adapters</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Laptop with admin tools + offline credentials</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">4G hotspot (satellite failover)</span></div>
+          <div class="check-grp">Devices & Hardware</div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Spare peripherals (mouse, keyboard, cables)</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">USB drive — Windows ISO + drivers</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Surge protector / power board</span></div>
+          <div class="check-grp">Documentation</div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Printed site network diagram</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Previous visit report</span></div>
+          <div class="check-row"><input type="checkbox"> <span class="check-lbl">Site contact list</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CALL LOG ════ -->
+<div class="panel" id="tab-calls">
+  <div class="toolbar">
+    <input type="text" id="callSearch" placeholder="🔍  Search calls…" oninput="renderCalls()">
+    <select id="callSiteF" onchange="renderCalls()">
+      <option value="">All Sites</option>
+      <option>Alice Springs Office</option><option>Kintore</option><option>Kiwirrkurra</option>
+      <option>Docker River</option><option>Yuendumu</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="openCallForm()">＋ Log Call</button>
+  </div>
+  <div id="callList"></div>
+</div>
+
+<!-- ════ WHS / PAT ════ -->
+<div class="panel" id="tab-whs">
+  <div class="whs-summary">
+    <div class="whs-box"><div class="whs-val" id="patPassV" style="color:var(--green)">0</div><div class="whs-lbl">PAT Pass</div></div>
+    <div class="whs-box"><div class="whs-val" id="patFailV" style="color:var(--red)">0</div><div class="whs-lbl">PAT Fail</div></div>
+    <div class="whs-box"><div class="whs-val" id="patPendV" style="color:var(--amber)">0</div><div class="whs-lbl">Pending</div></div>
+    <div class="whs-box"><div class="whs-val" id="patDueV" style="color:var(--terracotta)">0</div><div class="whs-lbl">Due Soon</div></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem">
+    <button class="btn btn-primary" onclick="openPATForm()">＋ Add PAT Record</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device ID</th><th>Type</th><th>Site</th><th>Test Date</th><th>Next Due</th><th>Result</th><th>Tested By</th></tr></thead>
+      <tbody id="patTable"></tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- end .page -->
+
+<!-- DEVICE MODAL -->
+<div class="overlay" id="devOverlay" onclick="closeBg(event,'devOverlay')">
+  <div class="modal">
+    <div class="modal-head"><h2 id="devFormTitle">Add Device</h2><button class="modal-close" onclick="closeM('devOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="fg"><label>Device Type *</label>
+          <select id="fDType"><option value="">Select…</option>
+            <option>Desktop PC</option><option>Laptop</option><option>iPad / Tablet</option>
+            <option>Monitor</option><option>Printer / MFD</option><option>Barcode Scanner</option>
+            <option>Dialysis Support Device</option><option>Network Equipment</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg"><label>Make / Model *</label><input type="text" id="fDMake" placeholder="e.g. Dell Latitude 5540"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Serial Number</label><input type="text" id="fDSerial" placeholder="e.g. SN-PH-0042"></div>
+        <div class="fg"><label>Asset Tag</label><input type="text" id="fDTag" placeholder="e.g. PH-ASP-042"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Site *</label>
+          <select id="fDSite"><option value="">Select…</option>
+            <option>Alice Springs Office</option><option>Kintore</option><option>Kiwirrkurra</option>
+            <option>Docker River</option><option>Yuendumu</option>
+          </select>
+        </div>
+        <div class="fg"><label>Location / Room</label><input type="text" id="fDRoom" placeholder="e.g. Dialysis Room, Front Desk"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Lifecycle Stage *</label>
+          <select id="fDStage"><option>Audit</option><option>Commissioning</option><option>Active</option><option>Maintenance</option><option>Decommissioning</option></select>
+        </div>
+        <div class="fg"><label>PAT Status</label>
+          <select id="fDPAT"><option>Pending</option><option>Pass</option><option>Fail</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>Notes</label><textarea id="fDNotes" placeholder="Any relevant notes…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeM('devOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDev()">💾 Save Device</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALL MODAL -->
+<div class="overlay" id="callOverlay" onclick="closeBg(event,'callOverlay')">
+  <div class="modal">
+    <div class="modal-head"><h2>Log Support Call</h2><button class="modal-close" onclick="closeM('callOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="fg"><label>Site *</label>
+          <select id="fCSite"><option value="">Select…</option>
+            <option>Alice Springs Office</option><option>Kintore</option><option>Kiwirrkurra</option>
+            <option>Docker River</option><option>Yuendumu</option>
+          </select>
+        </div>
+        <div class="fg"><label>Caller *</label><input type="text" id="fCCaller" placeholder="e.g. Nurse Sarah, Admin Team"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Type</label>
+          <select id="fCType"><option>Incident</option><option>Service Request</option><option>Inquiry</option><option>EMR / Clinical</option></select>
+        </div>
+        <div class="fg"><label>Device ID</label><input type="text" id="fCDev" placeholder="e.g. PH-ASP-042"></div>
+      </div>
+      <div class="fg"><label>Issue *</label><textarea id="fCIssue" placeholder="Describe the issue…"></textarea></div>
+      <div class="fg"><label>Action Taken</label><textarea id="fCAction" placeholder="What was done to resolve or progress…"></textarea></div>
+      <div class="form-row">
+        <div class="fg"><label>Status</label>
+          <select id="fCStat"><option>Open</option><option>In Progress</option><option>Resolved</option><option>Escalated</option></select>
+        </div>
+        <div class="fg"><label>Escalated To</label><input type="text" id="fCEsc" placeholder="e.g. TSM, Vendor Support"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeM('callOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCall()">💾 Log Call</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAT MODAL -->
+<div class="overlay" id="patOverlay" onclick="closeBg(event,'patOverlay')">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><h2>Add PAT Record</h2><button class="modal-close" onclick="closeM('patOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="fg"><label>Device ID *</label><input type="text" id="fPDev" placeholder="e.g. PH-KIN-003"></div>
+        <div class="fg"><label>Device Type</label><input type="text" id="fPType" placeholder="e.g. Desktop PC"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Site *</label>
+          <select id="fPSite"><option value="">Select…</option>
+            <option>Alice Springs Office</option><option>Kintore</option><option>Kiwirrkurra</option>
+            <option>Docker River</option><option>Yuendumu</option>
+          </select>
+        </div>
+        <div class="fg"><label>Test Date *</label><input type="date" id="fPDate"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Result</label>
+          <select id="fPResult"><option>Pass</option><option>Fail</option><option>Pending</option></select>
+        </div>
+        <div class="fg"><label>Tested By</label><input type="text" id="fPTester" placeholder="e.g. WHS Officer"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeM('patOverlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePAT()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE ───────────────────────────────────────────────
+const SK = { d:'ph_devices_v1', c:'ph_calls_v1', a:'ph_audit_v1', p:'ph_pat_v1' };
+const ld = k => { try { return JSON.parse(localStorage.getItem(k))||null; } catch { return null; } };
+const sv = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+
+// ── ICON MAP ──────────────────────────────────────────────
+const typeIcon = t => ({'Desktop PC':'🖥','Laptop':'💻','iPad / Tablet':'📱','Monitor':'🖥','Printer / MFD':'🖨','Barcode Scanner':'📷','Dialysis Support Device':'💊','Network Equipment':'🔀'}[t]||'📦');
+
+// ── SEED DEVICES ──────────────────────────────────────────
+function seedDevices() {
+  const d = [
+    {id:'PH-ASP-001',type:'Desktop PC',make:'Dell OptiPlex 7010',serial:'SN-DEL-001',tag:'PH-ASP-001',site:'Alice Springs Office',room:'Reception',stage:'Active',pat:'Pass',notes:'Main reception workstation'},
+    {id:'PH-ASP-002',type:'Laptop',make:'HP EliteBook 840 G9',serial:'SN-HP-002',tag:'PH-ASP-002',site:'Alice Springs Office',room:'Manager Office',stage:'Active',pat:'Pass',notes:'TSM laptop'},
+    {id:'PH-ASP-003',type:'Printer / MFD',make:'Canon imageRunner C3530i',serial:'SN-CAN-003',tag:'PH-ASP-003',site:'Alice Springs Office',room:'Admin Area',stage:'Maintenance',pat:'Pending',notes:'Paper feed sensor issue — booked for service'},
+    {id:'PH-KIN-001',type:'Desktop PC',make:'Lenovo ThinkCentre M70q',serial:'SN-LEN-KIN1',tag:'PH-KIN-001',site:'Kintore',room:'Clinic Room 1',stage:'Active',pat:'Pass',notes:'Primary clinical workstation'},
+    {id:'PH-KIN-002',type:'iPad / Tablet',make:'Apple iPad 10th Gen',serial:'SN-APL-KIN2',tag:'PH-KIN-002',site:'Kintore',room:'Dialysis Room',stage:'Active',pat:'Pass',notes:'MDM enrolled — Intune'},
+    {id:'PH-KIN-003',type:'Barcode Scanner',make:'Zebra DS2208',serial:'SN-ZEB-KIN3',tag:'PH-KIN-003',site:'Kintore',room:'Medication Room',stage:'Active',pat:'Pass',notes:'Medication scanning'},
+    {id:'PH-KIW-001',type:'Desktop PC',make:'Dell OptiPlex 3000',serial:'SN-DEL-KIW1',tag:'PH-KIW-001',site:'Kiwirrkurra',room:'Health Clinic',stage:'Commissioning',pat:'Pending',notes:'Awaiting network point installation'},
+    {id:'PH-KIW-002',type:'Laptop',make:'Dell Latitude 5340',serial:'SN-DEL-KIW2',tag:'PH-KIW-002',site:'Kiwirrkurra',room:'Clinic',stage:'Audit',pat:'Pending',notes:'Pre-activation audit in progress'},
+    {id:'PH-DR-001',type:'Desktop PC',make:'HP EliteDesk 800',serial:'SN-HP-DR1',tag:'PH-DR-001',site:'Docker River',room:'Health Post',stage:'Active',pat:'Pass',notes:'Satellite-connected — latency ~220ms'},
+    {id:'PH-YU-001',type:'Desktop PC',make:'Lenovo ThinkCentre M70q',serial:'SN-LEN-YU1',tag:'PH-YU-001',site:'Yuendumu',room:'Clinic',stage:'Decommissioning',pat:'Pass',notes:'Replaced by PH-YU-003 — data wiped, awaiting disposal'},
+    {id:'PH-YU-002',type:'Dialysis Support Device',make:'Fresenius 4008S',serial:'SN-FRE-YU2',tag:'PH-YU-002',site:'Yuendumu',room:'Dialysis Room',stage:'Active',pat:'Pass',notes:'Clinical device — ICT support for connectivity only'},
+  ];
+  sv(SK.d,d); return d;
+}
+
+function seedCalls() {
+  const n = Date.now();
+  const t = h => new Date(n-h*3600000).toISOString();
+  const d = [
+    {id:'CL-001',site:'Kintore',caller:'Health Worker Mary',device:'PH-KIN-001',type:'Incident',issue:'Workstation will not start — black screen after login',action:'Remote troubleshoot: display driver crash after Windows update. Rolled back driver. Workstation restored.',status:'Resolved',esc:'',time:t(2)},
+    {id:'CL-002',site:'Kiwirrkurra',caller:'Clinic Manager',device:'PH-KIW-001',type:'Service Request',issue:'New desktop not yet connected — network point needs to be activated before go-live next week',action:'Logged request with TSM. Scheduled network point activation for Thursday. Device commissioning to follow.',status:'In Progress',esc:'TSM',time:t(6)},
+    {id:'CL-003',site:'Alice Springs Office',caller:'Admin Team',device:'PH-ASP-003',type:'Incident',issue:'Printer jamming repeatedly — paper feed sensor fault',action:'Identified failed paper feed sensor. Booked Canon service technician. Temporary: redirected print jobs to PH-ASP-002.',status:'Open',esc:'Canon Support',time:t(24)},
+    {id:'CL-004',site:'Yuendumu',caller:'Nurse Practitioner',device:'',type:'EMR / Clinical',issue:'Clinical patient system very slow — dialysis schedule not loading',action:'Checked satellite link: 480ms latency on Starlink. Cleared browser cache on workstation. Performance improved. Escalated latency issue to ISP.',status:'Resolved',esc:'Starlink Support',time:t(48)},
+    {id:'CL-005',site:'Docker River',caller:'Health Worker',device:'PH-DR-001',type:'Inquiry',issue:'Staff asking how to access shared drive from home',action:'Explained VPN setup procedure. Sent link to self-help guide. User successfully connected.',status:'Resolved',esc:'',time:t(72)},
+  ];
+  sv(SK.c,d); return d;
+}
+
+function seedAudit() {
+  const items = ['All devices inventoried and asset-tagged in register','Network connectivity tested at each workstation point','Devices imaged with approved software build (SOE)','Clinical patient system installed and login tested','Printers configured and test page successful','iPads enrolled in Intune MDM — compliance policy applied','All electrical equipment PAT tested and tagged','UPS units charged and tested','End-user training session scheduled and confirmed','IT support contact list distributed to clinic staff','Escalation path to TSM confirmed and documented','Go-live sign-off received from Clinic Manager'];
+  const state = {};
+  ['Alice Springs Office','Kintore','Kiwirrkurra','Docker River','Yuendumu'].forEach(site=>{
+    state[site]={};
+    items.forEach((item,i)=>{
+      state[site][i] = ['Alice Springs Office','Kintore','Docker River'].includes(site);
+    });
+  });
+  const data = {items,state};
+  sv(SK.a,data); return data;
+}
+
+function seedPAT() {
+  const d = [
+    {dev:'PH-ASP-001',type:'Desktop PC',site:'Alice Springs Office',date:'2025-04-10',due:'2026-04-10',result:'Pass',tester:'WHS Officer'},
+    {dev:'PH-ASP-002',type:'Laptop',site:'Alice Springs Office',date:'2025-04-10',due:'2026-04-10',result:'Pass',tester:'WHS Officer'},
+    {dev:'PH-ASP-003',type:'Printer / MFD',site:'Alice Springs Office',date:'',due:'',result:'Pending',tester:''},
+    {dev:'PH-KIN-001',type:'Desktop PC',site:'Kintore',date:'2025-05-01',due:'2026-05-01',result:'Pass',tester:'WHS Officer'},
+    {dev:'PH-KIN-002',type:'iPad / Tablet',site:'Kintore',date:'2025-05-01',due:'2026-05-01',result:'Pass',tester:'WHS Officer'},
+    {dev:'PH-KIN-003',type:'Barcode Scanner',site:'Kintore',date:'2025-05-01',due:'2026-05-01',result:'Pass',tester:'WHS Officer'},
+    {dev:'PH-KIW-001',type:'Desktop PC',site:'Kiwirrkurra',date:'',due:'',result:'Pending',tester:''},
+    {dev:'PH-DR-001',type:'Desktop PC',site:'Docker River',date:'2025-03-20',due:'2026-03-20',result:'Pass',tester:'WHS Officer'},
+    {dev:'PH-YU-001',type:'Desktop PC',site:'Yuendumu',date:'2025-02-10',due:'N/A',result:'Pass',tester:'WHS Officer'},
+  ];
+  sv(SK.p,d); return d;
+}
+
+// ── STATE ─────────────────────────────────────────────────
+let devices = ld(SK.d)||seedDevices();
+let calls   = ld(SK.c)||seedCalls();
+let auditD  = ld(SK.a)||seedAudit();
+let patRecs = ld(SK.p)||seedPAT();
+let devEditId = null;
+
+const SITES = [
+  {name:'Alice Springs Office',type:'Head Office — Alice Springs NT',link:'NBN Fibre',status:'online',devices:3},
+  {name:'Kintore',type:'Remote Community — 530km W of Alice Springs',link:'Starlink Satellite',status:'online',devices:3},
+  {name:'Kiwirrkurra',type:'Remote Community — 850km W of Alice Springs',link:'Starlink Satellite',status:'warn',devices:2},
+  {name:'Docker River',type:'Remote Community — 670km SW of Alice Springs',link:'Starlink Satellite',status:'online',devices:1},
+  {name:'Yuendumu',type:'Remote Community — 290km NW of Alice Springs',link:'Starlink + 4G',status:'online',devices:2},
+];
+
+// ── TABS ──────────────────────────────────────────────────
+function showTab(id,el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='dashboard') renderDashboard();
+  if(id==='devices')   renderDevices();
+  if(id==='sites')     renderSites();
+  if(id==='audit')     renderAudit();
+  if(id==='calls')     renderCalls();
+  if(id==='whs')       renderPAT();
+}
+
+// ── STAGE BADGE ───────────────────────────────────────────
+const stb = s => ({'Audit':'b-audit','Commissioning':'b-commission','Active':'b-active','Maintenance':'b-maintenance','Decommissioning':'b-decommission'}[s]||'');
+const stc = s => ({'Audit':'audit','Commissioning':'commission','Active':'active','Maintenance':'maintenance','Decommissioning':'decommission'}[s]||'');
+const ptb = r => ({'Pass':'b-pass','Fail':'b-fail','Pending':'b-pend'}[r]||'');
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDashboard() {
+  const total   = devices.length;
+  const active  = devices.filter(d=>d.stage==='Active').length;
+  const audit   = devices.filter(d=>d.stage==='Audit').length;
+  const comm    = devices.filter(d=>d.stage==='Commissioning').length;
+  const maint   = devices.filter(d=>d.stage==='Maintenance').length;
+  const decom   = devices.filter(d=>d.stage==='Decommissioning').length;
+  const openC   = calls.filter(c=>c.status!=='Resolved').length;
+
+  document.getElementById('statRow').innerHTML = `
+    <div class="stat-pill"><div class="pill-icon purple">📦</div><div><div class="pill-val">${total}</div><div class="pill-lbl">Total Devices</div></div></div>
+    <div class="stat-pill"><div class="pill-icon green">✅</div><div><div class="pill-val">${active}</div><div class="pill-lbl">Active</div></div></div>
+    <div class="stat-pill"><div class="pill-icon sky">🔧</div><div><div class="pill-val">${audit+comm}</div><div class="pill-lbl">In Deployment</div></div></div>
+    <div class="stat-pill"><div class="pill-icon amber">⚠️</div><div><div class="pill-val">${maint}</div><div class="pill-lbl">Maintenance</div></div></div>
+    <div class="stat-pill"><div class="pill-icon red">🗑</div><div><div class="pill-val">${decom}</div><div class="pill-lbl">Decommissioning</div></div></div>
+    <div class="stat-pill"><div class="pill-icon purple">📋</div><div><div class="pill-val">${openC}</div><div class="pill-lbl">Open Calls</div></div></div>
+  `;
+
+  const stages = ['Audit','Commissioning','Active','Maintenance','Decommissioning'];
+  const counts = {Audit:audit,Commissioning:comm,Active:active,Maintenance:maint,Decommissioning:decom};
+  document.getElementById('lifecycleCards').innerHTML = stages.map(s=>`
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:.6rem">
+        <span class="badge ${stb(s)}">${s}</span>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:1.2rem;font-weight:800;color:var(--dark)">${counts[s]}</div>
+        <div style="font-size:.65rem;color:var(--mid)">${total?Math.round(counts[s]/total*100):0}% of fleet</div>
+      </div>
+    </div>
+  `).join('');
+
+  const recent = [...calls].sort((a,b)=>b.time.localeCompare(a.time)).slice(0,5);
+  document.getElementById('recentCalls').innerHTML = recent.map(c=>`
+    <div class="call-item">
+      <div class="call-dot ${c.type==='Incident'?'incident':c.type==='EMR / Clinical'?'emr':c.type==='Service Request'?'request':'inquiry'}"></div>
+      <div class="call-body">
+        <h4>${c.site} — ${c.type}</h4>
+        <p>${c.issue.length>70?c.issue.slice(0,70)+'…':c.issue}</p>
+      </div>
+      <div class="call-meta">
+        <span class="badge ${c.status==='Resolved'?'b-active':c.status==='Escalated'?'b-purple':'b-pend'}">${c.status}</span>
+        <div class="call-time">${new Date(c.time).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('siteGlance').innerHTML = SITES.map(s=>`
+    <div class="site-card ${s.status}">
+      <div class="site-name">${s.name}</div>
+      <div class="site-sub">${s.type}</div>
+      <div class="site-kv"><span>Connectivity</span><span>${s.link}</span></div>
+      <div class="site-kv"><span>Managed Devices</span><span>${devices.filter(d=>d.site===s.name).length}</span></div>
+      <div class="site-kv"><span>Status</span><span style="color:${s.status==='online'?'var(--green)':s.status==='warn'?'var(--amber)':'var(--red)'}">${s.status==='online'?'Online':s.status==='warn'?'Partial':'Offline'}</span></div>
+    </div>
+  `).join('');
+}
+
+// ── DEVICES ───────────────────────────────────────────────
+function renderDevices() {
+  const q    = document.getElementById('devSearch').value.toLowerCase();
+  const stg  = document.getElementById('devStage').value;
+  const site = document.getElementById('devSiteF').value;
+  const rows = devices.filter(d=>{
+    const txt = Object.values(d).join(' ').toLowerCase();
+    return txt.includes(q)&&(!stg||d.stage===stg)&&(!site||d.site===site);
+  });
+  document.getElementById('devCount').textContent = `${rows.length} device${rows.length!==1?'s':''}`;
+  const grid  = document.getElementById('devGrid');
+  const empty = document.getElementById('devEmpty');
+  if(!rows.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  grid.innerHTML = rows.map(d=>`
+    <div class="dev-card stage-${stc(d.stage)}" onclick="editDev('${d.id}')">
+      <div class="dc-top">
+        <span class="dc-icon">${typeIcon(d.type)}</span>
+        <span class="dc-id">${d.id}</span>
+      </div>
+      <div class="dc-name">${d.make}</div>
+      <div class="dc-type">${d.type}</div>
+      <div class="dc-meta">
+        <div class="dc-field"><div class="dc-field-lbl">Stage</div><div class="dc-field-val"><span class="badge ${stb(d.stage)}">${d.stage}</span></div></div>
+        <div class="dc-field"><div class="dc-field-lbl">PAT</div><div class="dc-field-val"><span class="badge ${ptb(d.pat)}">${d.pat}</span></div></div>
+        <div class="dc-field" style="grid-column:1/-1"><div class="dc-field-lbl">Site / Location</div><div class="dc-field-val">${d.site} ${d.room?'— '+d.room:''}</div></div>
+        ${d.notes?`<div class="dc-field" style="grid-column:1/-1"><div class="dc-field-lbl">Notes</div><div class="dc-field-val" style="font-weight:400;color:var(--mid)">${d.notes}</div></div>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── SITES ─────────────────────────────────────────────────
+function renderSites() {
+  document.getElementById('siteCards').innerHTML = SITES.map(s=>{
+    const sDevs = devices.filter(d=>d.site===s.name);
+    const active = sDevs.filter(d=>d.stage==='Active').length;
+    return `
+      <div class="site-card ${s.status}">
+        <div class="site-name">${s.name}</div>
+        <div class="site-sub">${s.type}</div>
+        <div class="site-kv"><span>Connectivity</span><span>${s.link}</span></div>
+        <div class="site-kv"><span>Total Devices</span><span>${sDevs.length}</span></div>
+        <div class="site-kv"><span>Active</span><span style="color:var(--green)">${active}</span></div>
+        <div class="site-kv"><span>In Deployment</span><span style="color:var(--sky)">${sDevs.filter(d=>['Audit','Commissioning'].includes(d.stage)).length}</span></div>
+        <div class="site-kv"><span>Maintenance</span><span style="color:var(--amber)">${sDevs.filter(d=>d.stage==='Maintenance').length}</span></div>
+        <div class="site-kv"><span>Decommissioning</span><span style="color:var(--red)">${sDevs.filter(d=>d.stage==='Decommissioning').length}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── AUDIT ─────────────────────────────────────────────────
+function renderAudit() {
+  const site  = document.getElementById('auditSite').value;
+  const {items,state} = auditD;
+  const ss    = state[site]||{};
+  const done  = Object.values(ss).filter(Boolean).length;
+  const total = items.length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById('auditBar').style.width = pct+'%';
+  document.getElementById('auditPct').textContent = `${done}/${total} (${pct}%)`;
+  document.getElementById('auditList').innerHTML = items.map((item,i)=>`
+    <div class="check-row ${ss[i]?'done':''}" onclick="toggleAudit(${i})">
+      <input type="checkbox" ${ss[i]?'checked':''} onclick="event.stopPropagation();toggleAudit(${i})">
+      <span class="check-lbl">${item}</span>
+      ${ss[i]?'<span style="font-size:.8rem">✅</span>':''}
+    </div>
+  `).join('');
+}
+
+function toggleAudit(i) {
+  const site = document.getElementById('auditSite').value;
+  if(!auditD.state[site]) auditD.state[site]={};
+  auditD.state[site][i] = !auditD.state[site][i];
+  sv(SK.a,auditD); renderAudit();
+}
+
+// ── CALLS ─────────────────────────────────────────────────
+function renderCalls() {
+  const q    = document.getElementById('callSearch').value.toLowerCase();
+  const site = document.getElementById('callSiteF').value;
+  const rows = calls.filter(c=>{
+    const txt = Object.values(c).join(' ').toLowerCase();
+    return txt.includes(q)&&(!site||c.site===site);
+  }).sort((a,b)=>b.time.localeCompare(a.time));
+
+  document.getElementById('callList').innerHTML = rows.length ? rows.map(c=>`
+    <div class="call-item" style="cursor:default">
+      <div class="call-dot ${c.type==='Incident'?'incident':c.type==='EMR / Clinical'?'emr':c.type==='Service Request'?'request':'inquiry'}"></div>
+      <div class="call-body">
+        <h4>${c.id} — ${c.site} <span style="font-weight:400;color:var(--mid);font-size:.78rem">· ${c.caller} · ${c.type}</span></h4>
+        <p><strong>Issue:</strong> ${c.issue}</p>
+        ${c.action?`<p style="margin-top:3px"><strong>Action:</strong> ${c.action}</p>`:''}
+        ${c.esc?`<p style="margin-top:3px;color:var(--purple)"><strong>Escalated to:</strong> ${c.esc}</p>`:''}
+      </div>
+      <div class="call-meta">
+        <span class="badge ${c.status==='Resolved'?'b-active':c.status==='Escalated'?'b-purple':c.status==='In Progress'?'b-commission':'b-pend'}">${c.status}</span>
+        <div class="call-time" style="margin-top:.35rem">${new Date(c.time).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+        ${c.device?`<div class="call-time" style="color:var(--purple)">${c.device}</div>`:''}
+      </div>
+    </div>
+  `).join('') : '<div class="empty"><div class="empty-icon">📋</div><h3>No calls found</h3></div>';
+}
+
+// ── PAT ───────────────────────────────────────────────────
+function renderPAT() {
+  const pass = patRecs.filter(r=>r.result==='Pass').length;
+  const fail = patRecs.filter(r=>r.result==='Fail').length;
+  const pend = patRecs.filter(r=>r.result==='Pending').length;
+  const due  = patRecs.filter(r=>r.due&&r.due!=='N/A'&&new Date(r.due)<new Date(Date.now()+30*86400000)).length;
+  document.getElementById('patPassV').textContent = pass;
+  document.getElementById('patFailV').textContent = fail;
+  document.getElementById('patPendV').textContent = pend;
+  document.getElementById('patDueV').textContent  = due;
+  document.getElementById('patTable').innerHTML = patRecs.map(r=>`
+    <tr>
+      <td class="mono">${r.dev}</td>
+      <td>${r.type}</td>
+      <td style="font-size:.77rem">${r.site}</td>
+      <td style="font-size:.77rem">${r.date||'—'}</td>
+      <td style="font-size:.77rem">${r.due||'—'}</td>
+      <td><span class="badge ${ptb(r.result)}">${r.result}</span></td>
+      <td style="font-size:.77rem;color:var(--mid)">${r.tester||'—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ── DEVICE FORM ───────────────────────────────────────────
+function openDevForm() {
+  devEditId=null;
+  document.getElementById('devFormTitle').textContent='Add Device';
+  ['fDType','fDSite','fDStage','fDPAT'].forEach(id=>document.getElementById(id).value='');
+  ['fDMake','fDSerial','fDTag','fDRoom','fDNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fDStage').value='Audit';
+  document.getElementById('fDPAT').value='Pending';
+  document.getElementById('devOverlay').classList.add('open');
+}
+
+function editDev(id) {
+  const d=devices.find(x=>x.id===id); if(!d) return;
+  devEditId=id;
+  document.getElementById('devFormTitle').textContent='Edit Device — '+id;
+  document.getElementById('fDType').value=d.type;
+  document.getElementById('fDMake').value=d.make;
+  document.getElementById('fDSerial').value=d.serial;
+  document.getElementById('fDTag').value=d.tag;
+  document.getElementById('fDSite').value=d.site;
+  document.getElementById('fDRoom').value=d.room;
+  document.getElementById('fDStage').value=d.stage;
+  document.getElementById('fDPAT').value=d.pat;
+  document.getElementById('fDNotes').value=d.notes;
+  document.getElementById('devOverlay').classList.add('open');
+}
+
+function saveDev() {
+  const type=document.getElementById('fDType').value;
+  const make=document.getElementById('fDMake').value.trim();
+  const site=document.getElementById('fDSite').value;
+  if(!type||!make||!site){alert('Type, Make and Site are required.');return;}
+  const data={type,make,serial:document.getElementById('fDSerial').value.trim(),tag:document.getElementById('fDTag').value.trim(),site,room:document.getElementById('fDRoom').value.trim(),stage:document.getElementById('fDStage').value,pat:document.getElementById('fDPAT').value,notes:document.getElementById('fDNotes').value.trim()};
+  if(devEditId){
+    const idx=devices.findIndex(d=>d.id===devEditId);
+    devices[idx]={...devices[idx],...data};
+  } else {
+    const prefix=site.includes('Alice')?'ASP':site.includes('Kintore')?'KIN':site.includes('Kiwirrkurra')?'KIW':site.includes('Docker')?'DR':'YU';
+    const nums=devices.filter(d=>d.id.includes(prefix)).map(d=>parseInt(d.id.split('-').pop())||0);
+    devices.unshift({id:`PH-${prefix}-${String(Math.max(0,...nums)+1).padStart(3,'0')}`,...data});
+  }
+  sv(SK.d,devices);
+  closeM('devOverlay');
+  renderDevices();
+  renderDashboard();
+}
+
+// ── CALL FORM ─────────────────────────────────────────────
+function openCallForm() {
+  ['fCSite','fCType','fCStat'].forEach(id=>document.getElementById(id).value='');
+  ['fCCaller','fCDev','fCIssue','fCAction','fCEsc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fCStat').value='Open';
+  document.getElementById('callOverlay').classList.add('open');
+}
+
+function saveCall() {
+  const site=document.getElementById('fCSite').value;
+  const caller=document.getElementById('fCCaller').value.trim();
+  const issue=document.getElementById('fCIssue').value.trim();
+  if(!site||!caller||!issue){alert('Site, Caller and Issue are required.');return;}
+  const nums=calls.map(c=>parseInt(c.id.replace('CL-',''))||0);
+  calls.unshift({id:'CL-'+String(Math.max(0,...nums)+1).padStart(3,'0'),site,caller,device:document.getElementById('fCDev').value.trim(),type:document.getElementById('fCType').value,issue,action:document.getElementById('fCAction').value.trim(),status:document.getElementById('fCStat').value,esc:document.getElementById('fCEsc').value.trim(),time:new Date().toISOString()});
+  sv(SK.c,calls);
+  closeM('callOverlay');
+  renderCalls();
+}
+
+// ── PAT FORM ──────────────────────────────────────────────
+function openPATForm() {
+  ['fPDev','fPType','fPSite','fPDate','fPTester'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fPResult').value='Pass';
+  document.getElementById('patOverlay').classList.add('open');
+}
+
+function savePAT() {
+  const dev=document.getElementById('fPDev').value.trim();
+  const site=document.getElementById('fPSite').value;
+  const date=document.getElementById('fPDate').value;
+  if(!dev||!site){alert('Device ID and Site are required.');return;}
+  const due=date?new Date(new Date(date).setFullYear(new Date(date).getFullYear()+1)).toISOString().slice(0,10):'';
+  patRecs.push({dev,type:document.getElementById('fPType').value.trim(),site,date,due,result:document.getElementById('fPResult').value,tester:document.getElementById('fPTester').value.trim()});
+  sv(SK.p,patRecs);
+  closeM('patOverlay');
+  renderPAT();
+}
+
+// ── CSV EXPORT ────────────────────────────────────────────
+function exportCSV() {
+  const h=['ID','Type','Make','Serial','Tag','Site','Room','Stage','PAT','Notes'];
+  const r=devices.map(d=>[d.id,d.type,d.make,d.serial,d.tag,d.site,d.room,d.stage,d.pat,d.notes].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([[h.join(','),...r].join('\n')],{type:'text/csv'}));
+  a.download=`PurpleHouse_ICT_Assets_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── UTILS ─────────────────────────────────────────────────
+function closeM(id){document.getElementById(id).classList.remove('open')}
+function closeBg(e,id){if(e.target===document.getElementById(id))closeM(id)}
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' ACST'}
+
+// ── INIT ──────────────────────────────────────────────────
+renderDashboard();
+updateClock();
+setInterval(updateClock,30000);
+</script>
+</body>
+</html>
